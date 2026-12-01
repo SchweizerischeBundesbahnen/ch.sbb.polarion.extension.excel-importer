@@ -5,7 +5,7 @@
     <parent>
         <groupId>ch.sbb.polarion.extensions</groupId>
         <artifactId>ch.sbb.polarion.extension.generic</artifactId>
-        <version>16.6.0</version>
+        <version>16.6.1-SNAPSHOT</version>
     </parent>
 
     <artifactId>ch.sbb.polarion.extension.excel-importer</artifactId>
@@ -70,10 +70,10 @@
 
         <!-- Extension-specific Require-Bundle (in addition to common ones from parent POM):
             org.apache.commons.commons-collections4
-            org.apache.commons.lang3
+            org.apache.commons-lang3
             org.jsoup
         -->
-        <maven-jar-plugin.Require-Bundle.extension>org.apache.commons.commons-collections4,org.apache.commons.lang3,org.jsoup</maven-jar-plugin.Require-Bundle.extension>
+        <maven-jar-plugin.Require-Bundle.extension>org.apache.commons.commons-collections4,org.apache.commons-lang3,org.jsoup</maven-jar-plugin.Require-Bundle.extension>
         <maven-jar-plugin.Require-Bundle>${maven-jar-plugin.Require-Bundle.common},${maven-jar-plugin.Require-Bundle.extension}</maven-jar-plugin.Require-Bundle>
 
         <awaitility.version>4.4.0</awaitility.version>
@@ -102,14 +102,14 @@
 
         <dependency>
             <groupId>com.polarion.thirdparty</groupId>
-            <artifactId>org.jsoup_1.21.2</artifactId>
+            <artifactId>org.jsoup_1.23.2</artifactId>
             <version>${polarion.version}</version>
             <scope>provided</scope>
         </dependency>
 
         <dependency>
             <groupId>com.polarion.thirdparty</groupId>
-            <artifactId>org.apache.commons.lang3_3.12.0</artifactId>
+            <artifactId>org.apache.commons-lang3_3.20.0</artifactId>
             <version>${polarion.version}</version>
             <scope>provided</scope>
         </dependency>
