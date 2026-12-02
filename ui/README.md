@@ -120,7 +120,7 @@ Maven `test` phase, alongside
 the Java tests (so `ui/` also needs Docker during a full build). Skip just the JS tests with:
 
 ```bash
-mvn install -DskipJsTests      # runs Java tests, skips the ui/ Vitest run (e.g. no Docker available)
+mvn install -Dui.tests.skip      # runs Java tests, skips the ui/ Vitest run (e.g. no Docker available)
 ```
 
 ## Production build
