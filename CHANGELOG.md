@@ -1,5 +1,24 @@
 # Changelog
 
+## [7.0.0](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.excel-importer/compare/v6.4.0...v7.0.0) (2026-12-05)
+
+
+### ⚠ BREAKING CHANGES
+
+* the extension requires Polarion 2612.
+
+### Features
+
+* build against Polarion 2612 ([#476](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.excel-importer/issues/476)) ([ab6ed9f](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.excel-importer/commit/ab6ed9f178ed1227517c8ed85937af4cc8345240)), closes [#468](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.excel-importer/issues/468)
+
+
+### Bug Fixes
+
+* **deps:** update dependency ch.sbb.polarion.extensions:ch.sbb.polarion.extension.generic to v17.0.1 ([#479](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.excel-importer/issues/479)) ([74f73c9](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.excel-importer/commit/74f73c97554858d11af0a61661036901bec21990))
+* **deps:** update dependency globals to v17.15.0 ([#480](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.excel-importer/issues/480)) ([83bf363](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.excel-importer/commit/83bf363e4ea7f6feed47f9d194a1cf61cf8d03fa))
+* **deps:** update dependency playwright to v1.65.2 ([#481](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.excel-importer/issues/481)) ([b5a4939](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.excel-importer/commit/b5a49394ce2480e99a4cb921b13bb9e4d9ab1b3c))
+* **deps:** update dependency vite to v8.4.1 ([#482](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.excel-importer/issues/482)) ([b4adcf4](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.excel-importer/commit/b4adcf4a255984ed63096c1e4838b0d8d0bfe9ea))
+
 ## [6.4.0](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.excel-importer/compare/v6.3.0...v6.4.0) (2026-12-02)
 
 
