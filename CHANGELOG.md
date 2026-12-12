@@ -1,5 +1,14 @@
 # Changelog
 
+## [7.0.2](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.excel-importer/compare/v7.0.1...v7.0.2) (2026-12-12)
+
+
+### Bug Fixes
+
+* **deps:** update dependency eslint-config-prettier to v10.2.0 ([#500](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.excel-importer/issues/500)) ([7440fe0](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.excel-importer/commit/7440fe0b79e22a184dbd505aa969ff6237ce1f85))
+* **deps:** update dependency node-html-parser to v9.0.17 ([#501](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.excel-importer/issues/501)) ([98c014b](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.excel-importer/commit/98c014b4cf5a88de4972a832533a41a6757d3ef9))
+* **deps:** update dependency vite to v8.4.2 ([#498](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.excel-importer/issues/498)) ([6fd3337](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.excel-importer/commit/6fd3337f121e464f6e6b4fa407219af192f82c79))
+
 ## [7.0.1](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.excel-importer/compare/v7.0.0...v7.0.1) (2026-12-11)
 
 
