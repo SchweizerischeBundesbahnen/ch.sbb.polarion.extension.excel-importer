@@ -132,7 +132,10 @@ import fails if such a work item has no field with a mapped ID.
 
 ### Column to field mapping
 Each line maps one Excel column to one work item field. A column is given by its letters (`A`, `B`, ... `AA`), which
-can be typed or picked from the list. A column can be used once, and so can a field.
+can be typed or picked from the list. A field can be used once.
+
+A column can fill several fields: add one line per field with the same column. Each field applies its own options
+mapping to the cell value. The link column and the columns of a test steps table can be used only once.
 
 ![Work item type, column mapping and link column of a mapping](docs/user_guide/img/mapping_columns.png)
 
@@ -160,8 +163,8 @@ its column fails the import with `Cannot set empty value to the required field`.
 fields as they are.
 
 ### Link column
-The column which identifies the work item of a row. It must be one of the mapped columns. Its field is used for the
-lookup only: it is filled in a new work item and never changed in an existing one.
+The column which identifies the work item of a row. It must be one of the mapped columns, mapped to one field only.
+Its field is used for the lookup only: it is filled in a new work item and never changed in an existing one.
 
 - **Mapped to a custom or standard field** (e.g. an ID from another system): every row must have a value in this
   column, a row without one fails the import. A value which is not found creates a new work item.

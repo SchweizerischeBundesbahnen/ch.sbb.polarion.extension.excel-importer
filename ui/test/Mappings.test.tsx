@@ -376,11 +376,36 @@ describe('Mappings page', () => {
     await vi.waitFor(() => expect(document.body.textContent).toContain('Select workitem type first'));
   });
 
-  it('rejects a duplicate column name', async () => {
+  it('rejects a link column mapped to several fields', async () => {
     await mountLoaded();
-    await setColumn(1, 'A'); // both rows now use column A
+    await setColumn(1, 'A'); // both rows now use the link column A
     sbbButton('Save').click();
-    await vi.waitFor(() => expect(document.body.textContent).toContain("Cannot have duplicate column name 'A'"));
+    await vi.waitFor(() => expect(document.body.textContent).toContain("Link column 'A' must be mapped to one field"));
+    expect(fetchMock.mock.calls.some((c) => (c[1]?.method ?? 'GET').toUpperCase() === 'PUT')).toBe(false);
+  });
+
+  it('loads a column mapped to several fields as one row per field and saves it back', async () => {
+    await mountLoaded([
+      { method: 'GET', match: /\/settings\/mappings\/names\?/, json: NAMES },
+      {
+        method: 'GET',
+        match: /\/settings\/mappings\/names\/[^/]+\/content/,
+        json: { ...CONTENT, columnsMapping: { A: 'title', B: 'description, priority' } },
+      },
+      { method: 'GET', match: /\/projects\/[^/]+\/workitem_types\/[^/]+\/fields/, json: FIELDS },
+      { method: 'GET', match: /\/projects\/[^/]+\/workitem_types(\?|$)/, json: WORKITEM_TYPES },
+      { method: 'PUT', match: /\/content/, respond: () => new Response(null, { status: 204 }) },
+    ]);
+    await vi.waitFor(() => expect(triggers()).toContain('priority'));
+    expect(mappingRows()).toBe(3);
+    expect(columnInputs().map((i) => i.value)).toEqual(['A', 'B', 'B']);
+    sbbButton('Save').click();
+    const put = await vi.waitFor(() => {
+      const call = fetchMock.mock.calls.find((c) => (c[1]?.method ?? 'GET').toUpperCase() === 'PUT');
+      expect(call).toBeTruthy();
+      return call!;
+    });
+    expect(JSON.parse(String(put[1]!.body)).columnsMapping).toEqual({ A: 'title', B: 'description,priority' });
   });
 
   it("rejects a mapped column with no field ('Mapping for column ... cannot be empty')", async () => {

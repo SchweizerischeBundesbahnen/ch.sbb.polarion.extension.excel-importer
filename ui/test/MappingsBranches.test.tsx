@@ -160,6 +160,13 @@ describe('Mappings with a Test Steps field', () => {
     });
   });
 
+  it('refuses to save a step column which is also a mapped column', async () => {
+    await mount(routesWithSteps({ testSteps: { step: 'A', expectedResult: 'C' } }));
+    await vi.waitFor(() => expect(mappingRows()).toBe(4), { timeout: 5000 });
+    saveButton().click();
+    await vi.waitFor(() => expect(document.body.textContent).toContain("duplicate column name 'A'"), { timeout: 5000 });
+  });
+
   it('refuses to save duplicate step columns', async () => {
     await mount(routesWithSteps({ testSteps: { step: 'B', expectedResult: 'B' } }));
     await vi.waitFor(() => expect(mappingRows()).toBe(4), { timeout: 5000 });

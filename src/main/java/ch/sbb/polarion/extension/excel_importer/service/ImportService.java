@@ -85,6 +85,7 @@ public class ImportService {
                         PARAM_SETTINGS, settings
                 ), true).get(PARAM_RESULT);
         context.log("Xlsx file parsed successfully, found %d rows".formatted(xlsxData.size()));
+        String identifierFieldId = getLinkColumnFieldId(settings);
         if (settings.isLinkColumnUnique()) {
             validateLinkColumnUnique(xlsxData, settings.getLinkColumn());
         }
@@ -97,14 +98,13 @@ public class ImportService {
         }
 
         stopIfAbortRequested(abortRequested);
-        TransactionalExecutor.executeInWriteTransaction(transaction -> processData(xlsxData, context, abortRequested));
+        TransactionalExecutor.executeInWriteTransaction(transaction -> processData(xlsxData, context, identifierFieldId, abortRequested));
         context.log("Transaction completed");
         return context.toResult();
     }
 
     @SuppressWarnings("java:S3776") // ignore cognitive complexity complaint
-    private Void processData(@NotNull List<Map<String, Object>> xlsxData, ImportContext context, @NotNull BooleanSupplier abortRequested) {
-        String identifierFieldId = context.settings.getColumnsMapping().get(context.settings.getLinkColumn());
+    private Void processData(@NotNull List<Map<String, Object>> xlsxData, ImportContext context, String identifierFieldId, @NotNull BooleanSupplier abortRequested) {
         List<List<Map<String, Object>>> xlsxDataChunked = ListUtils.partition(xlsxData.stream().toList(), 100);
         for (List<Map<String, Object>> chunk : xlsxDataChunked) {
             stopIfAbortRequested(abortRequested);
@@ -183,6 +183,18 @@ public class ImportService {
     }
 
     /**
+     * The field of the link column finds the work item of a row, so the link column cannot fill several fields.
+     */
+    @VisibleForTesting
+    static String getLinkColumnFieldId(@NotNull ExcelSheetMappingSettingsModel settings) {
+        List<String> fieldIds = settings.getMappedFieldIds(settings.getLinkColumn());
+        if (fieldIds.size() > 1) {
+            throw new IllegalArgumentException("Link column '%s' must be mapped to one field, but it is mapped to: %s".formatted(settings.getLinkColumn(), String.join(", ", fieldIds)));
+        }
+        return fieldIds.isEmpty() ? null : fieldIds.getFirst();
+    }
+
+    /**
      * Rejects the file when a non-empty value repeats in the link column. Runs before the write transaction, so nothing is imported.
      */
     @VisibleForTesting
@@ -211,7 +223,7 @@ public class ImportService {
     }
 
     private String validateEnumDependencies(IWorkItem workItem, ImportContext context) {
-        return context.settings.isDisableEnumDependenciesValidation() ? null : polarionServiceExt.validateEnumDependencies(workItem, context.settings.getColumnsMapping().values());
+        return context.settings.isDisableEnumDependenciesValidation() ? null : polarionServiceExt.validateEnumDependencies(workItem, context.settings.getAllMappedFieldIds());
     }
 
     /**
@@ -256,15 +268,14 @@ public class ImportService {
         Map<String, Object> dataMap = new HashMap<>(mappingRecord);
         constructTestStepsFields(dataMap, context.settings, workItem, fieldMetadataSet);
         dataMap.forEach((columnId, value) -> {
-            String fieldId = context.settings.getColumnsMapping().get(columnId);
-            if (fieldId == null && columnId.startsWith(ExcelSheetMappingSettingsModel.TEST_STEPS_COLUMN_FILLER_PREFIX)) {
-                fieldId = columnId.substring(ExcelSheetMappingSettingsModel.TEST_STEPS_COLUMN_FILLER_PREFIX.length());
+            List<String> fieldIds = context.settings.getMappedFieldIds(columnId);
+            if (fieldIds.isEmpty() && columnId.startsWith(ExcelSheetMappingSettingsModel.TEST_STEPS_COLUMN_FILLER_PREFIX)) {
+                fieldIds = List.of(columnId.substring(ExcelSheetMappingSettingsModel.TEST_STEPS_COLUMN_FILLER_PREFIX.length()));
             }
-            if (fieldId != null) {
+            for (String fieldId : fieldIds) {
                 // we need to know possible mapped value asap because some types (at least boolean) need it to check value for modification
                 String mappedOption = OptionsMappingUtils.getMappedOptionKey(fieldId, value, context.settings.getEnumsMapping());
-                value = mappedOption != null ? mappedOption : value;
-                setFieldValue(value, getFieldMetadataForField(fieldMetadataSet, fieldId), workItem, context, linkColumnId);
+                setFieldValue(mappedOption != null ? mappedOption : value, getFieldMetadataForField(fieldMetadataSet, fieldId), workItem, context, linkColumnId);
             }
         });
     }
