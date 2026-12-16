@@ -390,7 +390,7 @@ describe('Mappings page', () => {
       {
         method: 'GET',
         match: /\/settings\/mappings\/names\/[^/]+\/content/,
-        json: { ...CONTENT, columnsMapping: { A: 'title', B: 'description, priority' } },
+        json: { ...CONTENT, columnsMapping: { A: 'title', B: 'description; priority' } },
       },
       { method: 'GET', match: /\/projects\/[^/]+\/workitem_types\/[^/]+\/fields/, json: FIELDS },
       { method: 'GET', match: /\/projects\/[^/]+\/workitem_types(\?|$)/, json: WORKITEM_TYPES },
@@ -405,7 +405,7 @@ describe('Mappings page', () => {
       expect(call).toBeTruthy();
       return call!;
     });
-    expect(JSON.parse(String(put[1]!.body)).columnsMapping).toEqual({ A: 'title', B: 'description,priority' });
+    expect(JSON.parse(String(put[1]!.body)).columnsMapping).toEqual({ A: 'title', B: 'description;priority' });
   });
 
   it("rejects a mapped column with no field ('Mapping for column ... cannot be empty')", async () => {

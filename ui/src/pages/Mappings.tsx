@@ -18,8 +18,9 @@ import type { FieldMetadata, MappingSettings, Revision, WorkItemType } from '../
 
 const LINKED_WORK_ITEMS = 'linkedWorkItems';
 const TEST_STEPS_PREFIX = 'testSteps|';
-// A column which fills several fields keeps their IDs in one columnsMapping value, e.g. 'status,fleetStatus'.
-const FIELD_IDS_SEPARATOR = ',';
+// A column which fills several fields keeps their IDs in one columnsMapping value, e.g. 'status;fleetStatus'.
+// Polarion rejects ';' in a custom field ID, but not ','.
+const FIELD_IDS_SEPARATOR = ';';
 
 let rowCounter = 0;
 function newUid(): string {

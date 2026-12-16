@@ -317,14 +317,16 @@ class ExcelSheetMappingSettingsTest {
     void testMappedFieldIds() {
         Map<String, String> columnsMapping = new LinkedHashMap<>();
         columnsMapping.put("A", "externalId");
-        columnsMapping.put("B", " status , fleetStatus,, ");
-        columnsMapping.put("C", "fleetStatus,comment");
+        columnsMapping.put("B", " status ; fleetStatus;; ");
+        columnsMapping.put("C", "fleetStatus;comment");
+        columnsMapping.put("D", "custom,field;comment");
         ExcelSheetMappingSettingsModel model = ExcelSheetMappingSettingsModel.builder().columnsMapping(columnsMapping).build();
 
         assertEquals(List.of("externalId"), model.getMappedFieldIds("A"));
         assertEquals(List.of("status", "fleetStatus"), model.getMappedFieldIds("B"));
-        assertEquals(List.of(), model.getMappedFieldIds("D"));
-        assertEquals(List.of("externalId", "status", "fleetStatus", "comment"), List.copyOf(model.getAllMappedFieldIds()));
+        assertEquals(List.of("custom,field", "comment"), model.getMappedFieldIds("D"));
+        assertEquals(List.of(), model.getMappedFieldIds("E"));
+        assertEquals(List.of("externalId", "status", "fleetStatus", "comment", "custom,field"), List.copyOf(model.getAllMappedFieldIds()));
 
         ExcelSheetMappingSettingsModel nullModel = ExcelSheetMappingSettingsModel.builder().build();
         assertEquals(List.of(), nullModel.getMappedFieldIds("A"));

@@ -57,9 +57,10 @@ public class ExcelSheetMappingSettingsModel extends SettingsModel implements IPa
     public static final String TEST_STEPS_COLUMN_FILLER_PREFIX = "testSteps|";
 
     /**
-     * Separates the field IDs of a column which fills several fields, e.g. {@code "A": "status,customStatus"}.
+     * Separates the field IDs of a column which fills several fields, e.g. {@code "A": "status;customStatus"}.
+     * Polarion rejects {@code ;} in a custom field ID, but not {@code ,}: a comma can be part of an ID.
      */
-    public static final String FIELD_IDS_SEPARATOR = ",";
+    public static final String FIELD_IDS_SEPARATOR = ";";
 
     private String sheetName;
     private int startFromRow;

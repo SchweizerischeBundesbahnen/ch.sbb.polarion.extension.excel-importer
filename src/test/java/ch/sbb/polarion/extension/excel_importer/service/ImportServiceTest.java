@@ -940,7 +940,7 @@ class ImportServiceTest {
         when(workItem.getType()).thenReturn(typeOpt);
 
         ExcelSheetMappingSettingsModel model = ExcelSheetMappingSettingsModel.builder()
-                .columnsMapping(Map.of("A", "status, fleetStatus", "B", "comment"))
+                .columnsMapping(Map.of("A", "status; fleetStatus", "B", "comment"))
                 .stepsMapping(Map.of())
                 .enumsMapping(Map.of("status", Map.of("open", "Open")))
                 .overwriteWithEmpty(true)
@@ -962,7 +962,7 @@ class ImportServiceTest {
     @Test
     void testGetLinkColumnFieldId() {
         ExcelSheetMappingSettingsModel single = ExcelSheetMappingSettingsModel.builder()
-                .columnsMapping(Map.of("A", "externalId", "B", "status,fleetStatus"))
+                .columnsMapping(Map.of("A", "externalId", "B", "status;fleetStatus"))
                 .linkColumn("A")
                 .build();
         assertEquals("externalId", ImportService.getLinkColumnFieldId(single));
@@ -974,7 +974,7 @@ class ImportServiceTest {
         assertNull(ImportService.getLinkColumnFieldId(unmapped));
 
         ExcelSheetMappingSettingsModel several = ExcelSheetMappingSettingsModel.builder()
-                .columnsMapping(Map.of("A", "externalId", "B", "status,fleetStatus"))
+                .columnsMapping(Map.of("A", "externalId", "B", "status;fleetStatus"))
                 .linkColumn("B")
                 .build();
         IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> ImportService.getLinkColumnFieldId(several));
@@ -985,7 +985,7 @@ class ImportServiceTest {
     void testImportFailsWhenLinkColumnIsMappedToSeveralFields() {
         parsedData.add(new HashMap<>(Map.of("A", "a1")));
         when(mockedSettings.getLinkColumn()).thenReturn("A");
-        when(mockedSettings.getColumnsMapping()).thenReturn(Map.of("A", "excelId,title"));
+        when(mockedSettings.getColumnsMapping()).thenReturn(Map.of("A", "excelId;title"));
 
         try (MockedStatic<TransactionalExecutor> executor = mockStatic(TransactionalExecutor.class)) {
             ImportService importService = new ImportService(polarionServiceWithProject());
