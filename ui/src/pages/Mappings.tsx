@@ -18,6 +18,9 @@ import type { FieldMetadata, MappingSettings, Revision, WorkItemType } from '../
 
 const LINKED_WORK_ITEMS = 'linkedWorkItems';
 const TEST_STEPS_PREFIX = 'testSteps|';
+// A column which fills several fields keeps their IDs in one columnsMapping value, e.g. 'status;fleetStatus'.
+// Polarion rejects ';' in a custom field ID, but not ','.
+const FIELD_IDS_SEPARATOR = ';';
 
 let rowCounter = 0;
 function newUid(): string {
@@ -144,12 +147,18 @@ export default function Mappings() {
     setUnlinkExisting(!!model.unlinkExisting);
     const columns = model.columnsMapping ?? {};
     setRootRows(
-      Object.entries(columns).map(([key, fieldId]) => ({
-        uid: newUid(),
-        // Test-steps filler keys carry no real column; the column becomes disabled/empty anyway.
-        column: key.startsWith(TEST_STEPS_PREFIX) ? '' : key,
-        fieldId,
-      })),
+      Object.entries(columns).flatMap(([key, fieldIds]) =>
+        fieldIds
+          .split(FIELD_IDS_SEPARATOR)
+          .map((fieldId) => fieldId.trim())
+          .filter((fieldId) => fieldId.length > 0)
+          .map((fieldId) => ({
+            uid: newUid(),
+            // Test-steps filler keys carry no real column; the column becomes disabled/empty anyway.
+            column: key.startsWith(TEST_STEPS_PREFIX) ? '' : key,
+            fieldId,
+          })),
+      ),
     );
     setLinkColumn(model.linkColumn ?? '');
     setLinkColumnUnique(!!model.linkColumnUnique);
@@ -250,22 +259,23 @@ export default function Mappings() {
     if (filterQueryEnabled && filterQuery.trim().length === 0) {
       return 'Filter query cannot be empty. Enter a query or uncheck the option';
     }
-    const seenColumns: string[] = [];
+    // A column may fill several fields, so root rows may repeat a column. A step column may not: the importer
+    // consumes the step columns when it builds the test steps table.
+    const rootColumns = new Set<string>();
     for (const row of rootRows) {
-      const field = getField(row.fieldId);
-      const columnDisabled = isTestStepsField(field);
-      if (!columnDisabled) {
+      if (!isTestStepsField(getField(row.fieldId))) {
         if (!row.column) {
           return 'Column name cannot be empty';
         }
-        if (seenColumns.includes(row.column)) {
-          return `Cannot have duplicate column name '${row.column}'`;
-        }
-        seenColumns.push(row.column);
         if (!row.fieldId) {
           return `Mapping for column '${row.column}' cannot be empty`;
         }
+        rootColumns.add(row.column);
       }
+    }
+    const seenStepColumns = new Set<string>();
+    for (const row of rootRows) {
+      const field = getField(row.fieldId);
       // Test-steps sub-rows: their column inputs are editable, so validate them too.
       if (isTestStepsField(field)) {
         for (const option of field?.options ?? []) {
@@ -273,15 +283,19 @@ export default function Mappings() {
           if (!value) {
             return 'Column name cannot be empty';
           }
-          if (seenColumns.includes(value)) {
+          if (rootColumns.has(value) || seenStepColumns.has(value)) {
             return `Cannot have duplicate column name '${value}'`;
           }
-          seenColumns.push(value);
+          seenStepColumns.add(value);
         }
       }
     }
     if (!linkColumn || linkColumn.trim().length === 0) {
       return 'Link column cannot be empty';
+    }
+    // The field of the link column finds the work item of a row, so it must be one field.
+    if (rootRows.filter((row) => row.column === linkColumn && !isTestStepsField(getField(row.fieldId))).length > 1) {
+      return `Link column '${linkColumn}' must be mapped to one field`;
     }
     return null;
   };
@@ -302,7 +316,10 @@ export default function Mappings() {
         }
         stepsMapping[row.fieldId] = perStep;
       } else {
-        columnsMapping[row.column || `${TEST_STEPS_PREFIX}${row.fieldId}`] = row.fieldId;
+        const key = row.column || `${TEST_STEPS_PREFIX}${row.fieldId}`;
+        columnsMapping[key] = columnsMapping[key]
+          ? `${columnsMapping[key]}${FIELD_IDS_SEPARATOR}${row.fieldId}`
+          : row.fieldId;
       }
     }
     return {
@@ -747,6 +764,10 @@ export default function Mappings() {
           </p>
           <h3>Column Name To Workitem Field Mapping</h3>
           <p>This section contains comboboxes for mapping Excel column names to Polarion workitem fields.</p>
+          <p>
+            To fill several fields from one column, add one row per field with the same column. Each field can be mapped
+            once. The link column must be mapped to one field.
+          </p>
           <p>
             <strong>Note:</strong> If a mandatory Polarion field is not mapped, an error will occur during the import
             process.

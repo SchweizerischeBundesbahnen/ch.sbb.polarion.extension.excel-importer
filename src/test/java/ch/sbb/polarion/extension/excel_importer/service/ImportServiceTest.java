@@ -78,6 +78,8 @@ class ImportServiceTest {
     @BeforeEach
     void setUp() {
         mockedSettings = mock(ExcelSheetMappingSettingsModel.class);
+        lenient().when(mockedSettings.getMappedFieldIds(any())).thenCallRealMethod();
+        lenient().when(mockedSettings.getAllMappedFieldIds()).thenCallRealMethod();
         settingsMockedConstruction = mockConstruction(ExcelSheetMappingSettings.class,
                 (mock, context) -> when(mock.load(nullable(String.class), any())).thenReturn(mockedSettings)
         );
@@ -919,6 +921,78 @@ class ImportServiceTest {
         verify(polarionService).setFieldValue(eq(workItem), eq("priority"), eq("high"), any());
         // column C has no mapping and no prefix → skipped, so exactly 2 calls total
         verify(polarionService, times(2)).setFieldValue(any(IWorkItem.class), anyString(), any(), any());
+    }
+
+    @Test
+    void testFillWorkItemFieldsWritesOneColumnIntoSeveralFields() {
+        PolarionServiceExt polarionService = mock(PolarionServiceExt.class);
+        ImportService service = new ImportService(polarionService);
+
+        FieldMetadata statusField = FieldMetadata.builder().id("status").type(FieldType.STRING.getType()).build();
+        FieldMetadata fleetStatusField = FieldMetadata.builder().id("fleetStatus").type(FieldType.STRING.getType()).build();
+        FieldMetadata commentField = FieldMetadata.builder().id("comment").type(FieldType.STRING.getType()).build();
+        when(polarionService.getWorkItemsFields("projectId", "requirement")).thenReturn(Set.of(statusField, fleetStatusField, commentField));
+
+        IWorkItem workItem = mock(IWorkItem.class);
+        when(workItem.getProjectId()).thenReturn("projectId");
+        ITypeOpt typeOpt = mock(ITypeOpt.class);
+        when(typeOpt.getId()).thenReturn("requirement");
+        when(workItem.getType()).thenReturn(typeOpt);
+
+        ExcelSheetMappingSettingsModel model = ExcelSheetMappingSettingsModel.builder()
+                .columnsMapping(Map.of("A", "status; fleetStatus", "B", "comment"))
+                .stepsMapping(Map.of())
+                .enumsMapping(Map.of("status", Map.of("open", "Open")))
+                .overwriteWithEmpty(true)
+                .build();
+
+        Map<String, Object> mappingRecord = new HashMap<>();
+        mappingRecord.put("A", "Open");
+        mappingRecord.put("B", "Some comment");
+
+        service.fillWorkItemFields(workItem, mappingRecord, contextFor(model), "linkField");
+
+        // each field of the column applies its own options mapping
+        verify(polarionService).setFieldValue(eq(workItem), eq("status"), eq("open"), any());
+        verify(polarionService).setFieldValue(eq(workItem), eq("fleetStatus"), eq("Open"), any());
+        verify(polarionService).setFieldValue(eq(workItem), eq("comment"), eq("Some comment"), any());
+        verify(polarionService, times(3)).setFieldValue(any(IWorkItem.class), anyString(), any(), any());
+    }
+
+    @Test
+    void testGetLinkColumnFieldId() {
+        ExcelSheetMappingSettingsModel single = ExcelSheetMappingSettingsModel.builder()
+                .columnsMapping(Map.of("A", "externalId", "B", "status;fleetStatus"))
+                .linkColumn("A")
+                .build();
+        assertEquals("externalId", ImportService.getLinkColumnFieldId(single));
+
+        ExcelSheetMappingSettingsModel unmapped = ExcelSheetMappingSettingsModel.builder()
+                .columnsMapping(Map.of("A", "externalId"))
+                .linkColumn("C")
+                .build();
+        assertNull(ImportService.getLinkColumnFieldId(unmapped));
+
+        ExcelSheetMappingSettingsModel several = ExcelSheetMappingSettingsModel.builder()
+                .columnsMapping(Map.of("A", "externalId", "B", "status;fleetStatus"))
+                .linkColumn("B")
+                .build();
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> ImportService.getLinkColumnFieldId(several));
+        assertEquals("Link column 'B' must be mapped to one field, but it is mapped to: status, fleetStatus", exception.getMessage());
+    }
+
+    @Test
+    void testImportFailsWhenLinkColumnIsMappedToSeveralFields() {
+        parsedData.add(new HashMap<>(Map.of("A", "a1")));
+        when(mockedSettings.getLinkColumn()).thenReturn("A");
+        when(mockedSettings.getColumnsMapping()).thenReturn(Map.of("A", "excelId;title"));
+
+        try (MockedStatic<TransactionalExecutor> executor = mockStatic(TransactionalExecutor.class)) {
+            ImportService importService = new ImportService(polarionServiceWithProject());
+            IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> importService.processFile(TEST_PROJECT_ID, "testMapping", new byte[0]));
+            assertEquals("Link column 'A' must be mapped to one field, but it is mapped to: excelId, title", exception.getMessage());
+            executor.verifyNoInteractions();
+        }
     }
 
     @Test

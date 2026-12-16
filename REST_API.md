@@ -130,10 +130,10 @@ A mapping is a JSON object with the settings of the `Mappings` page:
 | `endAtRow`              | Leave it out to import up to the last row.                                                                                       |
 | `filterQuery`           | A Lucene query which the work items to update must match. Leave it out, or send `null` or a blank string, for no filter.         |
 | `skipWorkItemsCreation` | `true` for an update-only import: rows without a work item are skipped. `defaultWorkItemType` is then not looked up.             |
-| `columnsMapping`        | Column letters to field IDs. A test steps field has no column of its own, its key is `testSteps\|<field ID>`.                     |
+| `columnsMapping`        | Column letters to field IDs. A column which fills several fields has semicolon-separated IDs, e.g. `"E": "status;fleetStatus"`. Polarion does not allow `;` in a field ID. A test steps field has no column of its own, its key is `testSteps\|<field ID>`. |
 | `enumsMapping`          | Per field ID: option ID to the comma-separated cell values which are read as this option.                                        |
 | `stepsMapping`          | Per test steps field ID: ID of the step column to the letter of the Excel column. All step columns of the field must be present. |
-| `linkColumn`            | A column letter which is a key of `columnsMapping`.                                                                              |
+| `linkColumn`            | A column letter which is a key of `columnsMapping` with one field ID.                                                            |
 
 The page validates a mapping before it saves it; the API stores what it gets. A mapping with a gap - no link column,
 a field which the type does not have - fails later, at the import.

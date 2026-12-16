@@ -14,6 +14,7 @@ import org.mockito.MockedConstruction;
 import org.mockito.MockedStatic;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -310,5 +311,25 @@ class ExcelSheetMappingSettingsTest {
                 .stepsMapping(Map.of())
                 .build();
         assertEquals(Set.of("A"), noStepsModel.getUsedColumnsLetters());
+    }
+
+    @Test
+    void testMappedFieldIds() {
+        Map<String, String> columnsMapping = new LinkedHashMap<>();
+        columnsMapping.put("A", "externalId");
+        columnsMapping.put("B", " status ; fleetStatus;; ");
+        columnsMapping.put("C", "fleetStatus;comment");
+        columnsMapping.put("D", "custom,field;comment");
+        ExcelSheetMappingSettingsModel model = ExcelSheetMappingSettingsModel.builder().columnsMapping(columnsMapping).build();
+
+        assertEquals(List.of("externalId"), model.getMappedFieldIds("A"));
+        assertEquals(List.of("status", "fleetStatus"), model.getMappedFieldIds("B"));
+        assertEquals(List.of("custom,field", "comment"), model.getMappedFieldIds("D"));
+        assertEquals(List.of(), model.getMappedFieldIds("E"));
+        assertEquals(List.of("externalId", "status", "fleetStatus", "comment", "custom,field"), List.copyOf(model.getAllMappedFieldIds()));
+
+        ExcelSheetMappingSettingsModel nullModel = ExcelSheetMappingSettingsModel.builder().build();
+        assertEquals(List.of(), nullModel.getMappedFieldIds("A"));
+        assertEquals(Set.of(), nullModel.getAllMappedFieldIds());
     }
 }

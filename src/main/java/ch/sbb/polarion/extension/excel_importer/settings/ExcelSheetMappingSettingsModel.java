@@ -10,8 +10,12 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.ToString;
+import org.jetbrains.annotations.NotNull;
 
+import java.util.Arrays;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
@@ -51,6 +55,12 @@ public class ExcelSheetMappingSettingsModel extends SettingsModel implements IPa
      * filling this value is that 1) we must have unique keys in columns mapping and 2) we want to maintain items order.
      */
     public static final String TEST_STEPS_COLUMN_FILLER_PREFIX = "testSteps|";
+
+    /**
+     * Separates the field IDs of a column which fills several fields, e.g. {@code "A": "status;customStatus"}.
+     * Polarion rejects {@code ;} in a custom field ID, but not {@code ,}: a comma can be part of an ID.
+     */
+    public static final String FIELD_IDS_SEPARATOR = ";";
 
     private String sheetName;
     private int startFromRow;
@@ -109,6 +119,34 @@ public class ExcelSheetMappingSettingsModel extends SettingsModel implements IPa
         linkColumnUnique = Objects.equals(Boolean.TRUE.toString(), deserializeEntry(LINK_COLUMN_UNIQUE, serializedString));
         filterQuery = deserializeEntry(FILTER_QUERY, serializedString);
         skipWorkItemsCreation = Objects.equals(Boolean.TRUE.toString(), deserializeEntry(SKIP_WORKITEMS_CREATION, serializedString));
+    }
+
+    /**
+     * @return the IDs of the fields which the column fills, in their order in the mapping. Empty if the column is not mapped
+     */
+    @NotNull
+    public List<String> getMappedFieldIds(String column) {
+        Map<String, String> mapping = getColumnsMapping();
+        return mapping == null ? List.of() : splitFieldIds(mapping.get(column));
+    }
+
+    @JsonIgnore
+    @NotNull
+    public Set<String> getAllMappedFieldIds() {
+        Set<String> result = new LinkedHashSet<>();
+        Map<String, String> mapping = getColumnsMapping();
+        if (mapping != null) {
+            mapping.values().forEach(fieldIds -> result.addAll(splitFieldIds(fieldIds)));
+        }
+        return result;
+    }
+
+    @NotNull
+    private static List<String> splitFieldIds(String fieldIds) {
+        return fieldIds == null ? List.of() : Arrays.stream(fieldIds.split(FIELD_IDS_SEPARATOR))
+                .map(String::trim)
+                .filter(fieldId -> !fieldId.isEmpty())
+                .toList();
     }
 
     @JsonIgnore
