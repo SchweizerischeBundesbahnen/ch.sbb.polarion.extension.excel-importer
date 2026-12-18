@@ -4,6 +4,7 @@ import ch.sbb.polarion.extension.excel_importer.ExcelTool;
 import ch.sbb.polarion.extension.excel_importer.rest.model.AttachTableParams;
 import ch.sbb.polarion.extension.excel_importer.service.ExportHtmlTableResult;
 import ch.sbb.polarion.extension.excel_importer.service.PolarionServiceExt;
+import ch.sbb.polarion.extension.generic.exception.ObjectNotFoundException;
 import com.polarion.alm.tracker.exporter.IExport;
 import com.polarion.alm.tracker.exporter.IExportManager;
 import com.polarion.alm.tracker.model.IAttachmentBase;
@@ -89,6 +90,9 @@ public class ExcelToolInternalController {
                                  @Parameter(description = "Timeout in seconds", required = true) @QueryParam("timeout") int timeoutInSeconds) {
         IExportManager exportManager = polarionService.getTrackerService().getExportManager();
         IExport export = exportManager.getExport(exportId);
+        if (export == null) {
+            throw new ObjectNotFoundException("Export '%s' not found".formatted(exportId));
+        }
         return ExcelTool.waitForExport(export, timeoutInSeconds);
     }
 
