@@ -57,8 +57,9 @@ export default function App() {
             icon="/polarion/excel-importer-app/ui/images/menu/30x30/_parent.svg"
           />
           {/* App-wide toast host: the shared react-sbb-polarion Toaster (top-center + richColors, so
-              success toasts are green, errors red). Toasts are fired with `toast()` from sonner. */}
-          <Toaster />
+              success toasts are green, errors red). Toasts are fired with `toast()` from sonner.
+              `expand` lists toasts one below the other: the Mappings save can show a success and a warning together. */}
+          <Toaster expand />
           <Page />
         </div>
       </DocLinkInterceptor>
