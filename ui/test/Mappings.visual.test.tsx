@@ -164,4 +164,43 @@ describe.skipIf(!__PIXEL_REFERENCES__)('Mappings page visual', () => {
       'mappings-row-enum',
     );
   });
+
+  it('save of a column mapped to several fields: success toast with the warning toast below it', async () => {
+    installFetchMock(
+      mappingsRoutes().map((route) =>
+        route.method === 'GET' && route.json === CONTENT
+          ? { ...route, json: { ...CONTENT, columnsMapping: { A: 'title', B: 'description; priority' } } }
+          : route,
+      ),
+    );
+    setUrl(`?feature=mappings&embedded=true&scope=${encodeURIComponent(SCOPE)}`);
+    render(<App />);
+    await vi.waitFor(() => expect(triggers()).toContain('priority'), { timeout: 5000 });
+    Array.from(document.querySelectorAll<HTMLButtonElement>('.sbb-btn'))
+      .find((b) => (b.textContent ?? '').trim() === 'Save')!
+      .click();
+    // The toasts close after 5s, so the capture follows the save at once.
+    await vi.waitFor(() => {
+      const toasts = document.querySelectorAll<HTMLElement>('[data-sonner-toast]');
+      expect(Array.from(toasts, (t) => `${t.dataset.type}:${t.dataset.mounted}`)).toEqual([
+        'success:true',
+        'warning:true',
+      ]);
+    });
+    // Only the toasts are under test: hide the page behind them so a form change cannot touch this reference.
+    const toaster = document.querySelector('[data-sonner-toaster]')!;
+    for (const child of Array.from(document.querySelector('.app')!.children)) {
+      if (!child.contains(toaster)) (child as HTMLElement).style.visibility = 'hidden';
+    }
+    document.body.style.height = '260px';
+    document.body.style.overflow = 'hidden';
+    await page.viewport(1280, 260);
+    await settleBeforeCapture();
+    try {
+      await expect(page.elementLocator(document.body)).toMatchScreenshot('mappings-save-toasts');
+    } finally {
+      document.body.style.height = '';
+      document.body.style.overflow = '';
+    }
+  });
 });

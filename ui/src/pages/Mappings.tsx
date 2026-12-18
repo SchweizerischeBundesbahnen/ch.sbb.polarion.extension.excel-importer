@@ -354,13 +354,23 @@ export default function Mappings() {
       return;
     }
     toast.dismiss();
+    const payload = buildPayload();
+    const multiFieldColumns = Object.entries(payload.columnsMapping)
+      .filter(([, fieldIds]) => fieldIds.includes(FIELD_IDS_SEPARATOR))
+      .map(([column]) => column);
     try {
-      await settings.saveContent(selectedConfig, scope, buildPayload());
+      await settings.saveContent(selectedConfig, scope, payload);
       // Reload first: it re-selects the config and reloads its content, which fires
       // handleContentLoaded -> toast.dismiss(). Showing the success toast AFTER the reload keeps it
       // from being dismissed by that reload.
       await paneRef.current?.reloadNames(selectedConfig);
       setRevisionsToken((t) => t + 1);
+      // The Toaster sits at the top and puts the newest toast first, so the warning goes out first to show below.
+      if (multiFieldColumns.length > 0) {
+        toast.warning(
+          `Column(s) ${multiFieldColumns.join(', ')} are mapped to more than one work item field. Check that this is intended.`,
+        );
+      }
       toast.success('Data successfully saved.');
     } catch (e) {
       toast.error((e as Error).message || 'Error occurred during saving the data.');

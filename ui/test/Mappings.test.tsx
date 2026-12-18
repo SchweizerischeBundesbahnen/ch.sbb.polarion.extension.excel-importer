@@ -106,6 +106,7 @@ describe('Mappings page', () => {
     sbbButton('Save').click();
     await vi.waitFor(() => expect(document.body.textContent).toContain('Data successfully saved.'));
     expect(fetchMock.mock.calls.some((c) => (c[1]?.method ?? 'GET').toUpperCase() === 'PUT')).toBe(true);
+    expect(document.body.textContent).not.toContain('mapped to more than one work item field');
   });
 
   it('toggles the revisions table on the Revisions button', async () => {
@@ -406,6 +407,18 @@ describe('Mappings page', () => {
       return call!;
     });
     expect(JSON.parse(String(put[1]!.body)).columnsMapping).toEqual({ A: 'title', B: 'description;priority' });
+    await vi.waitFor(() =>
+      expect(document.body.textContent).toContain(
+        'Column(s) B are mapped to more than one work item field. Check that this is intended.',
+      ),
+    );
+    // The warning lists below the success toast, not stacked behind it. Toasts of earlier tests can
+    // still be in the DOM, so look only at these two.
+    const toasts = Array.from(document.querySelectorAll<HTMLElement>('[data-sonner-toast]')).filter(
+      (t) => t.dataset.type === 'success' || t.dataset.type === 'warning',
+    );
+    expect(toasts.map((t) => t.dataset.type)).toEqual(['success', 'warning']);
+    expect(toasts.every((t) => t.dataset.expanded === 'true')).toBe(true);
   });
 
   it("rejects a mapped column with no field ('Mapping for column ... cannot be empty')", async () => {
