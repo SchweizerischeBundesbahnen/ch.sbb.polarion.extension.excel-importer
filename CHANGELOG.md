@@ -1,5 +1,33 @@
 # Changelog
 
+## [7.1.0](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.excel-importer/compare/v7.0.1...v7.1.0) (2026-12-19)
+
+
+### Features
+
+* map one Excel column to several work item fields ([#511](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.excel-importer/issues/511)) ([070086b](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.excel-importer/commit/070086b8139f90ff6b2e284eb6ed30a0a4e8c125)), refs [#510](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.excel-importer/issues/510)
+
+
+### Bug Fixes
+
+* **deps:** update dependency @trivago/prettier-plugin-sort-imports to v6.1.2 ([#502](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.excel-importer/issues/502)) ([89a6dca](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.excel-importer/commit/89a6dca0c68d58781444c13a3d2041ae625c2f06))
+* **deps:** update dependency @trivago/prettier-plugin-sort-imports to v7 ([#507](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.excel-importer/issues/507)) ([f33a663](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.excel-importer/commit/f33a663ea1a96cdbc0523f9cb63efb4d191b3fe1))
+* **deps:** update dependency @types/node to v26.6.12 ([#503](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.excel-importer/issues/503)) ([3e4d179](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.excel-importer/commit/3e4d179193309f7d57f1166ae3fdd9c284bd527e))
+* **deps:** update dependency @types/react to v19.3.4 ([#515](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.excel-importer/issues/515)) ([050f305](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.excel-importer/commit/050f30589eed6c01b4aad25445288ac40206e0d8))
+* **deps:** update dependency eslint to v10.17.0 ([#509](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.excel-importer/issues/509)) ([7956a70](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.excel-importer/commit/7956a70e22ccc81521599d039b1b08e1c4ebff23))
+* **deps:** update dependency eslint-config-prettier to v10.2.0 ([#500](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.excel-importer/issues/500)) ([7440fe0](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.excel-importer/commit/7440fe0b79e22a184dbd505aa969ff6237ce1f85))
+* **deps:** update dependency node-html-parser to v9.0.17 ([#501](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.excel-importer/issues/501)) ([98c014b](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.excel-importer/commit/98c014b4cf5a88de4972a832533a41a6757d3ef9))
+* **deps:** update dependency node-html-parser to v9.0.20 ([#508](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.excel-importer/issues/508)) ([70a9589](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.excel-importer/commit/70a95892844ec45c095c05b88af1696cabc3b5c6))
+* **deps:** update dependency node-html-parser to v9.0.21 ([#512](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.excel-importer/issues/512)) ([16d7f6a](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.excel-importer/commit/16d7f6a11f88adfd38e39334b993814e1afad230))
+* **deps:** update dependency node-html-parser to v9.0.22 ([#513](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.excel-importer/issues/513)) ([a6f4376](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.excel-importer/commit/a6f437610e5578063a2474c6cc613c2f83ad9efc))
+* **deps:** update dependency org.apache.poi:poi to v6.0.1 ([#504](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.excel-importer/issues/504)) ([cc2d37f](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.excel-importer/commit/cc2d37fd907c7868d398a68b9bbf62466777b69c))
+* **deps:** update dependency playwright to v1.66.0 ([#505](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.excel-importer/issues/505)) ([75f2e4d](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.excel-importer/commit/75f2e4deda3a88be0d4b858c0adbaf773339cf7c))
+* **deps:** update dependency prettier to v3.10.3 ([#514](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.excel-importer/issues/514)) ([4ada3f4](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.excel-importer/commit/4ada3f4291545a4523e23df8e3ae85c5f66ea420))
+* **deps:** update dependency typescript-eslint to v8.76.0 ([#520](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.excel-importer/issues/520)) ([5033b87](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.excel-importer/commit/5033b871a89125dd35886623cd42a74940471622))
+* **deps:** update dependency vite to v8.4.2 ([#498](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.excel-importer/issues/498)) ([6fd3337](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.excel-importer/commit/6fd3337f121e464f6e6b4fa407219af192f82c79))
+* **deps:** update dependency vite to v8.4.4 ([#519](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.excel-importer/issues/519)) ([03b5e81](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.excel-importer/commit/03b5e81c2820c85a55fa303c705ba0eea6a2503e))
+* return 404 from wait-for-export for an unknown export ID ([#518](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.excel-importer/issues/518)) ([3d6b469](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.excel-importer/commit/3d6b469d1bdf5a736bf0abb51fc11b5f03a0748a)), refs [#517](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.excel-importer/issues/517)
+
 ## [7.0.1](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.excel-importer/compare/v7.0.0...v7.0.1) (2026-12-11)
 
 
