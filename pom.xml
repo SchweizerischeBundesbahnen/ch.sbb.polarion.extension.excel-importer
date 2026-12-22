@@ -76,7 +76,7 @@
         <maven-jar-plugin.Require-Bundle.extension>org.apache.commons.commons-collections4,org.apache.commons-lang3,org.jsoup</maven-jar-plugin.Require-Bundle.extension>
         <maven-jar-plugin.Require-Bundle>${maven-jar-plugin.Require-Bundle.common},${maven-jar-plugin.Require-Bundle.extension}</maven-jar-plugin.Require-Bundle>
 
-        <awaitility.version>4.4.0</awaitility.version>
+        <awaitility.version>4.4.1</awaitility.version>
 
         <!-- this extension is designed for latest version of Apache POI -->
         <apache-poi.version>6.0.1</apache-poi.version>
